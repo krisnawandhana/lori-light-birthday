@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
+import { RESTORE_MOTION_SCRIPT } from "./lib/motion";
 import "./globals.css";
 
 /*
@@ -33,16 +34,29 @@ export const metadata: Metadata = {
     "Lori Light, a mermaid VTuber who sings. Karaoke streams, covers, and the occasional deep-sea ramble.",
 };
 
+/* The top of the water gradient, so the mobile browser chrome continues the surface. */
+export const viewport: Viewport = {
+  themeColor: "#1a3a63",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    /*
+      suppressHydrationWarning: the inline script below may set data-motion on
+      <html> before React hydrates, which is intended.
+    */
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${display.variable} ${body.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: RESTORE_MOTION_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-turquoise focus:px-4 focus:py-2 focus:font-medium focus:text-abyss-deep"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-lilac focus:px-4 focus:py-2 focus:font-medium focus:text-abyss-deep"
         >
           Skip to content
         </a>

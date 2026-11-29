@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef } from "react";
+import { isMotionPaused } from "../lib/motion";
+import { onScrollFrame, scrollProgress } from "../lib/scroll";
 
 /*
   The ocean environment. Design.md section 16 asks for the water to be part of
@@ -45,46 +47,51 @@ function buildBubbles(count: number): Bubble[] {
   }));
 }
 
-function useScrollDepth() {
-  const [depth, setDepth] = useState(0);
-
-  useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      setDepth(window.scrollY);
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(read);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    /* No synchronous first read: the page loads at the top, and any restored
-       scroll position fires a scroll event of its own. */
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  return depth;
-}
-
 const BUBBLES = buildBubbles(26);
 
-export default function Ocean() {
-  const depth = useScrollDepth();
+/*
+  Parallax factors are small and differ per layer, so the light rays fall
+  behind faster than the bubbles. That difference is what sells depth; equal
+  speeds would just be a moving background.
+*/
+const RAY_FACTOR = 0.35;
+const CAUSTIC_FACTOR = 0.14;
 
-  /*
-    Parallax factors are small and differ per layer, so the light rays fall
-    behind faster than the bubbles. That difference is what sells depth; equal
-    speeds would just be a moving background.
-  */
-  const rayShift = useMemo(() => depth * 0.35, [depth]);
-  const causticShift = useMemo(() => depth * 0.14, [depth]);
+/*
+  Scroll state is written to CSS variables on this element, never to React
+  state. Keeping it in state re-rendered this component, all 26 bubbles
+  included, on every animation frame of a scroll.
+
+  --progress (0 at the surface, 1 at the floor) drives the descent: the water
+  darkens and the surface light thins out. It is a colour change tied to
+  position, not movement, so it runs even when motion is paused.
+  --depth drives parallax, which is movement, so it holds still under the OS
+  reduced-motion setting and the pause control.
+*/
+function useScrollVars() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    return onScrollFrame(() => {
+      el.style.setProperty("--progress", scrollProgress().toFixed(4));
+      if (reduce.matches || isMotionPaused()) return;
+      el.style.setProperty("--depth", String(window.scrollY));
+    });
+  }, []);
+
+  return ref;
+}
+
+export default function Ocean() {
+  const ref = useScrollVars();
 
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
@@ -97,17 +104,22 @@ export default function Ocean() {
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, #0a3a4d 0%, #06263a 28%, #041a28 58%, #020d16 100%)",
+            "linear-gradient(180deg, #1a3a63 0%, #14284f 28%, #0d1838 58%, #070a1f 100%)",
         }}
       />
 
-      {/* Light rays from the surface, per Design.md section 2. */}
+      {/*
+        Light rays from the surface, per Design.md section 2. They thin out as
+        the visitor descends: light from above is the first thing the deep
+        takes away.
+      */}
       <div
-        className="absolute inset-x-0 top-0 h-[85vh] opacity-55 mix-blend-screen"
+        className="absolute inset-x-0 top-0 h-[85vh] mix-blend-screen will-change-transform"
         style={{
-          transform: `translateY(${-rayShift}px)`,
+          opacity: "calc(0.55 * (1 - var(--progress, 0) * 0.85))",
+          transform: `translateY(calc(var(--depth, 0) * ${-RAY_FACTOR}px))`,
           background:
-            "repeating-linear-gradient(101deg, transparent 0 68px, rgba(124,234,240,0.05) 68px 104px, transparent 104px 190px)",
+            "repeating-linear-gradient(101deg, transparent 0 68px, rgba(191,226,244,0.05) 68px 104px, transparent 104px 190px)",
           maskImage:
             "linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 92%)",
         }}
@@ -115,22 +127,46 @@ export default function Ocean() {
 
       {/* Slow caustic wash, keeps the water from ever being perfectly still. */}
       <div
-        className="absolute inset-x-[-25%] top-0 h-[60vh] opacity-30 mix-blend-screen"
-        style={{ transform: `translateY(${-causticShift}px)` }}
+        className="absolute inset-x-[-25%] top-0 h-[60vh] mix-blend-screen will-change-transform"
+        style={{
+          opacity: "calc(0.3 * (1 - var(--progress, 0) * 0.9))",
+          transform: `translateY(calc(var(--depth, 0) * ${-CAUSTIC_FACTOR}px))`,
+        }}
       >
         <div
           className="h-full w-[200%] animate-[drift_46s_linear_infinite]"
           style={{
             background:
-              "radial-gradient(ellipse 50% 32% at 18% 10%, rgba(63,210,199,0.16), transparent 70%), radial-gradient(ellipse 42% 26% at 62% 4%, rgba(124,234,240,0.13), transparent 70%)",
+              "radial-gradient(ellipse 50% 32% at 18% 10%, rgba(201,174,240,0.13), transparent 70%), radial-gradient(ellipse 42% 26% at 62% 4%, rgba(191,226,244,0.12), transparent 70%)",
           }}
         />
       </div>
 
+      {/*
+        The descent itself (Design.md 16). The fixed gradient alone looked the
+        same at every scroll position, so the page never felt like it went
+        down. This layer closes over the water as --progress rises, leaving the
+        footer in near-abyss. It only ever darkens the ground under light text,
+        so contrast can rise but never fall (R-25).
+      */}
+      <div
+        className="absolute inset-0 bg-abyss-deep"
+        style={{ opacity: "calc(var(--progress, 0) * 0.72)" }}
+      />
+
+      {/*
+        Bubbles sit above the darkening on purpose: deep down they are the only
+        light left, which reads as the abyss rather than as a dimmer switch.
+
+        Design.md 14 asks for reduced decorative effects on mobile: phones get
+        every other bubble, which keeps the water alive at half the paint cost.
+      */}
       {BUBBLES.map((b, i) => (
         <span
           key={i}
-          className="absolute bottom-[-8vh] rounded-full animate-[rise_linear_infinite]"
+          className={`absolute bottom-[-8vh] rounded-full animate-[rise_linear_infinite] ${
+            i % 2 ? "hidden sm:block" : ""
+          }`}
           style={
             {
               left: `${b.left}%`,
@@ -141,7 +177,8 @@ export default function Ocean() {
               "--sway": `${b.sway}px`,
               "--peak": b.peak,
               background:
-                "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85), rgba(124,234,240,0.28) 48%, rgba(124,234,240,0.05) 72%)",
+                /* Pearl sheen, after the strands on her tail: white, then pink, lilac, and fin blue at the rim. */
+                "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85), rgba(248,226,236,0.3) 44%, rgba(201,174,240,0.16) 62%, rgba(191,226,244,0.05) 76%)",
               boxShadow: "inset 0 0 3px rgba(255,255,255,0.4)",
             } as React.CSSProperties
           }

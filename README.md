@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lori Light
 
-## Getting Started
+Single-page fan site for Lori Light, a mermaid VTuber who sings. Next.js (App Router), React 19, Tailwind CSS v4, built with Bun.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun dev        # http://localhost:3000
+bun run build  # production build
+bun run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Filling in real content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Everything Lori has not confirmed yet lives in [`app/lib/profile.ts`](app/lib/profile.ts) as `null`, and the page shows it as a visible placeholder such as `[Not set]` or "Coming soon". Replace a `null` with the real value and the page picks it up with no layout change:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `PROFILE`: everything is filled in except `intro`, which is optional now that the lore tells her story; `birthday` is `{ month, day }`
+- `LORE`: the chapters, the powers, and the original Indonesian text shown under "Read the original"
+- `EVENTS`: scheduled streams and premieres. Paste the YouTube link (any form, `?si=` and all), set `kind` to `"Live"` or `"Premiere"`, and `startsAt` to the scheduled start in UTC. Title and thumbnail are fetched from YouTube; the hero, the schedule, and their countdowns all read from this list
+- `FEATURED`: the video shown in the Content section until the YouTube feed is wired up, entered the same way (link, plus `premieresAt` if it has not aired)
 
-## Learn More
+Titles are read from YouTube when the site builds and refreshed at most once an hour after that ([`app/lib/youtube.ts`](app/lib/youtube.ts)). A link that has no video id in it stops the build with a message naming the link.
+- `SOCIALS`: the five confirmed accounts. A new entry with `url: null` shows as "Coming soon" until it has a link
+- `VIDEO_SOURCE`: the YouTube channel for the video feed (the channel id is already in `YOUTUBE_CHANNEL_ID`) (the fetch itself is still a `TODO` in [`app/components/VideoFeed.tsx`](app/components/VideoFeed.tsx))
 
-To learn more about Next.js, take a look at the following resources:
+The hero art is [`public/homepage/lori_logo.png`](public/homepage/lori_logo.png). Its crop is tuned to that file in [`app/components/CharacterArt.tsx`](app/components/CharacterArt.tsx); a replacement with a different layout needs the `object-position` there checked again.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The profile shows how many days until Lori's birthday, counted in the visitor's own date, and on 28 November the hero adds one line saying so.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Development notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ambient motion (bubbles, light, sound bars) and the section entrances can be paused from the header, and that choice is remembered. With the OS "reduce motion" setting on, motion is off and the pause button is hidden.
+- Sections list: [`app/lib/sections.ts`](app/lib/sections.ts) feeds both the header links and the depth gauge on the right edge. Add a section there and give it a matching `id` on the page.

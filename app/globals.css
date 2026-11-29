@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
 /*
-  Palette: Design.md section 2. Three core hues (abyss, teal, turquoise) plus one
-  accent (coral). Pearl and lavender are neutrals for text, not palette members.
-  Held to R-29: 3 core + 1 accent.
+  Palette: taken from Lori's character art, not from the written brief.
+  Design.md 2 was drafted for "turquoise hair"; the supplied art has a lilac
+  tail, green hair fading to pink, pearls, and pale-blue fins. Sampled from the
+  PNG, then lifted until each one reads as text on the water (R-25).
+
+  Core (R-29: 3 core + 1 accent):
+  - deep ocean blue (abyss, ocean): the water. Shifted from green-teal to blue
+    so the lilac tail sits in it instead of fighting it.
+  - lilac: the tail, about 45% of the art. Lori's voice: labels, the motif,
+    focus, active states.
+  - seafoam: the hair. Used once, on the primary CTA and its glow.
+  Accent:
+  - blush: the hair tips. Marks the live state, and nothing else.
+  Neutrals: pearl (the pearl strands) for text, mist (the fins) for light in
+  the water: rays, bubbles, the motif's far end.
 */
 :root {
-  --abyss: #04141f;
-  --abyss-deep: #020b12;
-  --ocean: #0a2c40;
-  --teal: #0e5c6b;
-  --turquoise: #3fd2c7;
-  --cyan: #7ceaf0;
-  --pearl: #f2f7f8;
-  --lavender: #b9c6d9;
-  --coral: #ff7a8a;
+  --abyss: #0a0e26;
+  --abyss-deep: #05071a;
+  --ocean: #1a2150;
+  --lilac: #c9aef0;
+  --seafoam: #d3eba2;
+  --mist: #bfe2f4;
+  --pearl: #f8f2ee;
+  --blush: #f5a0b4;
 
-  /* Text tones verified against --abyss for WCAG AA (R-25). */
+  /*
+    Text tones checked against the lightest point of the fixed water gradient
+    (#1a3a63), not just --abyss, because the background is fixed and any line
+    of text can sit over the top of it (R-25). There: pearl 10.4:1, secondary
+    5.85:1, lilac 5.9:1, blush 5.8:1. Never lower these with an opacity
+    modifier; an opacity drop is what pushed placeholders under AA before.
+  */
   --text-primary: var(--pearl);
-  --text-secondary: #a9bdc9;
+  --text-secondary: #b9b6d3;
 
-  --edge: color-mix(in oklab, var(--turquoise) 22%, transparent);
+  --edge: color-mix(in oklab, var(--lilac) 22%, transparent);
   --surface: color-mix(in oklab, var(--ocean) 55%, transparent);
 
   /*
@@ -37,12 +54,11 @@
   --color-abyss: var(--abyss);
   --color-abyss-deep: var(--abyss-deep);
   --color-ocean: var(--ocean);
-  --color-teal: var(--teal);
-  --color-turquoise: var(--turquoise);
-  --color-cyan: var(--cyan);
+  --color-lilac: var(--lilac);
+  --color-seafoam: var(--seafoam);
+  --color-mist: var(--mist);
   --color-pearl: var(--pearl);
-  --color-lavender: var(--lavender);
-  --color-coral: var(--coral);
+  --color-blush: var(--blush);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
 
@@ -53,6 +69,17 @@
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
   --radius-pill: var(--r-pill);
+}
+
+/* The fixed header is about 76px tall; anchors land below it, not under it. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) {
+    scroll-behavior: smooth;
+  }
 }
 
 /*
@@ -68,17 +95,39 @@ body {
 }
 
 /*
-  Focus ring is custom, never removed (R-32). Turquoise against the dark ground
-  clears AA on every surface in this page.
+  Tailwind v4 preflight resets buttons to the default arrow cursor, so a button
+  read as plain text to a mouse user. The pointer is set once here instead of
+  per component.
+*/
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  label[for],
+  select,
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/*
+  Focus ring is custom, never removed (R-32). Lilac against the dark ground
+  clears 3:1 on every surface in this page. No border-radius here: the outline
+  already follows each element's own radius, and forcing one turned the pill CTA
+  into a rounded rectangle the moment it took focus.
 */
 :focus-visible {
-  outline: 2px solid var(--turquoise);
+  outline: 2px solid var(--lilac);
   outline-offset: 3px;
-  border-radius: var(--r-sm);
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--turquoise) 40%, transparent);
+  background: color-mix(in oklab, var(--lilac) 40%, transparent);
   color: var(--pearl);
 }
 
@@ -95,15 +144,22 @@ body {
   100% { transform: translateY(-105vh) translateX(var(--sway, 14px)); opacity: 0; }
 }
 
-@keyframes sway {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-14px) rotate(1.4deg); }
+/*
+  Lori floating. Two layers on different clocks: a slow bob, and a drift that
+  tilts her as the water pushes. 7s against 13s only line up every 91s, so the
+  combined path never reads as one loop repeating. Distances are in percent of
+  the art box, so she floats the same amount on a phone as on a wide screen.
+  The tilt pivots near her chest, where the eye rests, not on the box centre.
+*/
+@keyframes float-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4%); }
 }
 
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--coral) 55%, transparent); }
-  70% { box-shadow: 0 0 0 10px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
+@keyframes float-drift {
+  0%, 100% { transform: translateX(0) rotate(-0.9deg); }
+  35% { transform: translateX(0.7%) rotate(0.5deg); }
+  70% { transform: translateX(-0.5%) rotate(1.3deg); }
 }
 
 /* Karaoke bars: the motif made literal, only where singing is the subject. */
@@ -113,7 +169,93 @@ body {
 }
 
 /*
-  R-03 / accessibility: motion is decoration here, so it all stops on request.
+  Section entrances (MOTION 2, RHYTHM 3). Each section enters in a way chosen
+  for what it is, so the page never repeats one generic fade-up (R-19):
+
+  - focus:   About. The text resolves out of a blur, like something seen
+             through water drifting close enough to read.
+  - window:  Content. The band opens left to right, a window onto the surface.
+  - cascade: Schedule. The days arrive one after another, the week ticking by.
+  - rise:    Find me. Each cell's text floats up on a staggered drift, like
+             bubbles. Only an inner [data-rise] wrapper moves: the cells'
+             backgrounds stay put, so the grid never shows as an empty frame,
+             and the links keep their own hover transitions.
+  - wave:    Dividers. The motif draws itself across the screen.
+
+  Transform-based reveals target inner wrappers, never the sections that carry
+  ids, because a transformed section would throw off the depth gauge's
+  measurements. The window reveal clips #content's children, not #content:
+  IntersectionObserver honours clip-path, so a fully clipped element never
+  registers as on screen and would stay hidden for good.
+
+  Hidden states apply only once RevealObserver has armed them (so no-JS shows
+  everything), only without the OS reduced-motion setting, and never while the
+  visitor has paused motion.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="focus"] {
+    transition:
+      opacity 0.9s ease-out,
+      transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 1.1s ease-out;
+  }
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="focus"]:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(8px);
+  }
+
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="window"] > * {
+    transition: clip-path 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="window"]:not([data-revealed]) > * {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="cascade"] > * {
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="cascade"]:not([data-revealed]) > * {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="rise"] [data-rise] {
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="rise"]:not([data-revealed]) [data-rise] {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="wave"] path {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :root[data-reveal="on"]:not([data-motion="paused"]) [data-reveal="wave"]:not([data-revealed]) path {
+    stroke-dashoffset: 1;
+  }
+}
+
+/*
+  The visitor's pause control (WCAG 2.2.2 Pause, Stop, Hide). Freezing in place
+  rather than resetting, so the water holds still instead of jumping back to
+  frame zero.
+*/
+:root[data-motion="paused"] *,
+:root[data-motion="paused"] *::before,
+:root[data-motion="paused"] *::after {
+  animation-play-state: paused !important;
+}
+
+/*
+  WCAG 2.3.3: motion is decoration here, so it all stops on request.
 */
 @media (prefers-reduced-motion: reduce) {
   *,

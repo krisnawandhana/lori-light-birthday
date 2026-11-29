@@ -28,31 +28,85 @@ any other product.
 
 | Decision | Reason |
 |---|---|
-| Palette: abyss / teal / turquoise + coral accent | Three cores plus one accent (R-29). Coral is the only warm colour, so it marks the one thing that is urgent: the live indicator. |
+| Palette taken from the character art: deep blue water, lilac, seafoam + blush accent | `Design.md` 2 was written for "turquoise hair", but the supplied art has a lilac tail (about 45% of its pixels), green hair fading to pink, pearls, and pale-blue fins. Colours were sampled from the PNG and lifted until they read as text on the water. Three cores (deep blue ground, lilac, seafoam) plus one accent (blush), per R-29, all from `Design.md`'s own secondary and accent lists. |
+| Water shifted from green-teal to deep blue | The lilac tail clashed with green water; blue keeps `Design.md`'s "deep ocean blue" and lets the art sit in it. Lightest point is now #1a3a63; every text colour is checked there: pearl 10.4:1, secondary 5.85:1, lilac 5.9:1, blush 5.8:1 (R-25). |
+| Primary CTA in seafoam | Her hair is the most recognisable part of the art, and the one pill on the page carries it. Used nowhere else, so it still reads as "the thing to press" (R-11). |
+| Blush marks live only | The pink of her hair tips replaces coral as the single warm accent, kept to the live state (core Part 3, one deliberate accent). |
+| Bubbles carry a pearl sheen | The art wraps her tail in pearl strands; bubbles going white to pink to lilac tie the ambient water to her without adding a new decoration (R-07). |
 | Dark only, no toggle | The character lives in the deep ocean; a light mode would contradict the premise. Shipping no toggle beats shipping a broken one (R-21, R-34). |
 | Display face: Cormorant Garamond | High-contrast serif with long curved terminals, carrying the operatic register of a singer; its thin-to-thick stroke echoes the waveform motif. Not the default AI serif pick. |
 | Body face: Outfit | Geometric sans whose round counters read as bubbles next to the serif, and which stays legible at small sizes on a dark ground. Chosen over Inter/Geist deliberately. |
 | Vertical background gradient | Encodes depth, which is the page's organising idea: surface light at the top falling to abyss at the footer. A gradient with a job, not decoration (R-01). |
 | Glass only on the navbar | The navbar floats over content, so blur solves a real legibility problem. Cards use flat translucency instead, keeping blur to one element (R-10), against `Design.md` which asked for glass everywhere. Owner approved this filter. |
 | Pill reserved for the primary CTA | Radius variation carries hierarchy; one pill on the page means "this is the thing to press" (R-11). `Design.md` asked for all buttons pill; owner approved the filter. |
-| Glow on two elements only | The character's aura and the primary CTA, plus hover/focus as a state. Not a permanent decoration on every card (R-13). Owner approved the filter. |
+| Glow on two elements only | The disc of light behind the character and the primary CTA, plus hover/focus as a state. Not a permanent decoration on every card (R-13). Owner approved the filter. |
 | No platform icons in "Find me" | A generic icon set would be exactly the library look R-04 warns about; the platform names are already unambiguous. |
-| Section rhythm varies | Hero asymmetric two-column, About a narrow text column with a definition list, Content a darker full-bleed band, Schedule a plain list, Find me a centred two-column grid. Required by the RHYTHM 3 claim (R-05). |
+| Section rhythm varies | Hero a stage with text placed around the art, About a narrow text column with a definition list, Content a darker full-bleed band, Schedule a plain list, Find me a centred two-column grid. Required by the RHYTHM 3 claim (R-05). |
 | Bubbles are deterministic | A hash of the index, rounded to two decimals: random values differ across server and client and tear hydration; rounding also absorbs the `Math.sin` precision gap between Node and V8. |
-| Footer year computed once | Reading the clock on both sides lets a visitor in a rolled-over timezone disagree with the server. |
+| Footer year computed once | Reading the clock on both sides lets a visitor in a rolled-over timezone disagree with the server. The page is static, so this is the build year; a rebuild after New Year updates it. |
+| Section labels in italic display serif | The small uppercase wide-tracked label was the template tell R-06 names. The italic Cormorant in lilac is the voice of "my ocean" in the hero, and `Design.md` 3 assigns section titles to the heading face. |
+| Placeholders marked by brackets and italics, not fading | The water gradient is fixed, so any text can sit over its lightest point (#0a3a4d). Faded placeholders measured 3.9:1 and faded schedule rows 2.4:1 there, under AA (R-25). Secondary text at full strength is 6.3:1. |
+| Pause control for ambient motion | Bubbles, caustics, the figure floating, and the karaoke bars run indefinitely; WCAG 2.2.2 requires a way to stop anything moving longer than five seconds. The choice is stored per visitor and hidden when the OS already asks for reduced motion. Parallax stops in both cases. |
+| Live dot does not pulse | Blush marks the live state and the words "Live now" carry it; an endless pulse added a loop with nothing more to say (R-19). |
+| Character art framed 4:3, cropped to the figure | The supplied PNG is 1154x720 with empty margins either side; a 4:3 `object-cover` frame keeps the whole figure and jellyfish and drops only blank canvas, so she reads larger at the same size. |
+| Art fades out at the bottom | The tail fin runs off the source canvas and left a hard horizontal cut; fading the bottom fifth into the water turns the crop into her rising out of the deep. |
+| Mobile: half the bubbles | `Design.md` 14 asks for reduced decorative effects on mobile. |
+| Mobile: content cards scroll sideways | `Design.md` 14. One snapping row that bleeds to the screen edge so the next card peeks in; from `sm` up it becomes the grid. |
+| Footer platform row shows confirmed accounts only | `Design.md` 13 lists the platforms in the footer; while no URL is confirmed the row is absent, since "Find me" already shows the placeholders (R-24). |
+| Glass only on the header bar | The mobile menu panel sits inside the header and shares its blur instead of adding a second glass layer (R-10). |
+| The water darkens as you scroll | `Design.md` 16: the fixed gradient looked the same at every scroll position, so the page never felt like a descent. A darkening layer and thinning surface light now follow scroll progress, ending in near-abyss at the footer. It only darkens the ground under light text, so contrast can only rise (R-25). Bubbles stay above it as the last light. |
+| Depth gauge on the right edge (xl and up) | `Design.md` 16 asks for the ocean to be part of the navigation. A sounding line with one stop per section, placed where that section really starts, and a bubble that sinks as you scroll. Every stop is a link; the current one is filled and carries `aria-current`. No metre figures, because there is no real depth to report (R-17). Hidden below xl, where there is no gutter for it. |
+| A different entrance per section | MOTION 2 allows scroll reveals and RHYTHM 3 asks sections to differ, so each enters in a way tied to its content instead of one fade-up everywhere (R-19): About comes into focus as if through water, Content opens like a window, the week's days arrive in order, Find me rises like bubbles, and the wave dividers draw themselves. Runs once, never with JS off, reduced motion, or motion paused. |
+| Birthday shown with a day count, in the visitor's own calendar | The page is prerendered and cannot know the visitor's date, so the count fills in after load. A fan celebrates on their own 28 November, so their local date decides "today", not a guessed home timezone. No year and no age, because none was given (R-17). |
+| Birthday line in the hero on the day only | A permanent birthday banner would be stale 364 days a year; one line in Lori's voice appears on 28 November and is gone the next day. |
+| No Twitch row | Twitch was not in the owner's list of accounts; a "Coming soon" row would promise an account nobody announced (R-38). |
+| Discord takes the full last row in "Find me" | Five accounts in two columns left an empty cell; the odd one out spans the row, and Discord, the community, is the one that earns it. |
+| Each account shows its handle | Fans search by handle on the platform itself; showing it lets them follow without leaving their app. |
+| Empty video feed links to the YouTube channel | The feed fetch is not wired up yet, but the channel is real, so the empty state sends people there instead of ending in nothing (R-27). |
+| Hero follows the owner's first design | The owner asked for a hero about who Lori is, and supplied their own first mockup: big art in the centre over a disc of light, the name huge and faint behind, a greeting and her catchphrase. Kept the composition and her words; kept this site's palette and type, since the mockup's white text on bright turquoise would not pass AA (R-25). |
+| Her words replace written copy | "Halo, Everynyan" and "Let the light be your guide, Lo Lo Lori Light~" come from the owner's design. They replace "Welcome to my ocean" and a line the agent had written, which was never hers (R-38). The mockup's lorem ipsum became confirmed facts: species, what she is known for, live status. |
+| h1 is her name | Screen readers and search get "Lori Light" as the page heading; the greeting sits above it as her voice. The giant outlined name is `aria-hidden` scenery and does not have to meet text contrast, because the readable name is right there. |
+| Text placed in the art's open water, in its own coordinates | The art leaves two empty regions: top-left and bottom-right. From lg, the text is positioned in percentages of the art's 4:3 box and sized in container units, so it stays in those regions at every width instead of colliding with the tail or sleeve. Checked at 1024, 1280, 1440, 1920, and a short 1440x700. |
+| Stage fits the first screen | The art box is sized from the viewport height so the whole stage, art and words, is one screen at every desktop size. Phones stack: art, name, catchphrase and actions, then what she does. |
+| Backdrop name behind the art on phones | Stacked, the outlined name landed behind the h1 and the two names read as a smudge; on phones it sits behind the art instead. |
+| Lori floats on two clocks | The owner asked for the art to look like it is floating. One 11s sway read as a loop; now a 7s bob and a 13s drift-and-tilt run on separate layers and only line up every 91s, so the path keeps changing. Travel is in percent of the art box (about 18px at desktop size), small enough that she stays clear of the text placed around her. The disc of light stays still, so there is something fixed for her to float against. Stops with the pause control and with reduced motion (WCAG 2.2.2, 2.3.3). |
+| Schedule is dated events, not a Mon-to-Sun week | Lori schedules streams as events (her debut and birthday run, a premiere, two follow-ups), and seven empty weekdays said nothing. Times and the channel were read off each YouTube page; titles are fetched from YouTube on every refresh (R-17). |
+| Times in the visitor's timezone | YouTube shows each viewer their own time, and fans are spread across WIB, WITA, WIT and abroad. The prerendered HTML has no clock, so it shows UTC and says so; after load it switches to the visitor's zone. |
+| "Started", never "Live now" | Whether a stream is actually live needs the YouTube API (Design.md 15). At the scheduled time the page says it has started and links to it; after six hours it reads "Aired". Blush marks "Started", the closest honest thing to live. |
+| Hero shows what is on next | The hero's status line follows the schedule: the most recent stream to start, or else the next one with a countdown. It replaced a hand-set "Currently offline", which was a claim nobody could keep true. |
+| The debut cover is the Content section's feature | "Hear me sing" now lands on a real song. One video gets the full width instead of a lone card in a three-column grid; it says when it premieres and, after that, that it has. The API feed replaces it once a key exists. |
+| Videos entered by link; title and thumbnail come from YouTube | The owner pastes a link and a start time; the server reads the title from YouTube's public oEmbed endpoint and builds the thumbnail from the video id, so the page always matches what the video is called there and nobody retypes it. Refreshed at most hourly (ISR), so visitors never wait on YouTube. If YouTube cannot be reached, the row still links to the right video under a plain name; a link with no video id fails the build instead of shipping a dead row (R-24). |
+| Start time stays hand-entered | YouTube only gives out a scheduled start, and real live status, through its Data API, which needs a key. Reading them off the watch page would work today and break silently on YouTube's next redesign, and automated scraping is against its terms. |
+| Schedule rows carry the video thumbnail | Fans recognise a stream by the thumbnail they saw announced. It repeats the text link, so it is hidden from keyboard and screen readers rather than being a second stop for the same place. |
+| Lore as chapters on a strand of pearls | `Design.md` 9 asks for chapters and for the lore to feel like discovering her world. Her story is a journey (Aquaria Beach, the Lorelei mix-up, the Java Sea, the Queen of the South), so the chapters hang on one thread of pearls, after the strands wound around her tail in the art, rather than on a generic timeline. Each chapter surfaces as it is reached. |
+| Lore translated, original kept | The site is in English, so the owner's Indonesian is translated with nothing added; the chapter titles are only the place names from the story. The original sits under "Read the original, in Indonesian", marked `lang="id"` so screen readers switch voice. |
+| Lore sits right after About | About gives the facts, Lore tells the story behind them. The About intro placeholder is gone, because her own words now live in Lore. |
+| Powers as three ruled columns | Find me already uses the boxed grid; reusing it would make two sections look alike (R-05). |
+| Home and Pet filled from the lore | "Aquaria Beach, now the Java Sea" and "Jefri the Jellyfish" both come from the owner's text. The jellyfish in the art is Jefri, and the hero's alt text now says so. |
+| No feed preview switcher | It existed so the owner could check each feed state by hand while there was no real content; now the featured cover fills the section, so it was removed. The loading, empty, and error states remain in code for when the YouTube feed is connected (R-27). |
 
 ## Placeholders (R-23, R-38)
 
-Only Lori's name, species, and the fact that she is music-led are confirmed.
-Everything else is `null` in `app/lib/profile.ts` and renders as a visible
-placeholder: `[Not set]`, `[No stream set]`, "Coming soon", `[Character art]`.
+Confirmed by the owner: name, nicknames, species, birthday (28 November, no
+year), height, languages, likes, dislikes, her senpai, the character art, and
+five accounts (YouTube, Instagram, TikTok, X, Discord). Profile values were
+given in Indonesian and are translated for the English page. Still `null` in
+`app/lib/profile.ts`, shown as a visible placeholder: intro, home, the stream
+schedule, and live status.
 No statistics, testimonials, or subscriber counts appear anywhere, because none
 are real yet.
 
 Social links are not anchors while their URL is null, so nothing is a link to
 nowhere (R-24, R-26).
 
+The senpai handles are shown as text, not links: no platform was named, and a
+guessed profile URL could point at a stranger.
+
 ## Not built yet
 
-Lore, Community, and the per-platform pages from `structure.md` are absent from
-both the page and the navbar, rather than present as dead links.
+Community and the per-platform pages from `structure.md` are absent from both
+the page and the navbar, rather than present as dead links.
+
+The share card (Open Graph image) waits for the site's real domain: Next needs
+it as `metadataBase` to write an absolute image URL, and a guessed domain would
+put a broken image on every shared link.

@@ -1,22 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MotionToggle from "./MotionToggle";
+import { NAV_SECTIONS } from "../lib/sections";
 
 /*
   R-24: every item here resolves to a section that exists on this page. Lore and
   the social pages are not built yet, so they are absent rather than dead links.
 */
-const LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#content", label: "Content" },
-  { href: "#schedule", label: "Schedule" },
-  { href: "#find-me", label: "Find me" },
-];
+const LINKS = NAV_SECTIONS.map((s) => ({ href: `#${s.id}`, label: s.label }));
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -35,28 +31,37 @@ export default function Nav() {
         toggleRef.current?.focus();
       }
     };
+    /* Widening past md hides the panel's trigger, so the panel goes with it. */
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const onWide = () => {
+      if (wide.matches) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled
-          ? "border-b border-turquoise/12 bg-abyss/72 backdrop-blur-xl"
+        scrolled || open
+          ? "border-b border-lilac/12 bg-abyss/72 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent"
       }`}
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8"
+        className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8"
       >
         <a
           href="#top"
-          className="group flex min-h-11 items-center gap-2 rounded-sm font-display text-xl tracking-wide text-pearl sm:text-2xl"
+          className="group mr-auto flex min-h-11 items-center gap-2 rounded-sm font-display text-xl tracking-wide text-pearl sm:text-2xl"
         >
           <span className="font-light italic">Lori</span>
-          <span className="font-semibold text-turquoise">Light</span>
+          <span className="font-semibold text-lilac">Light</span>
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -64,15 +69,17 @@ export default function Nav() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="group relative inline-flex min-h-11 items-center rounded-sm px-3 text-sm text-text-secondary transition-colors hover:text-pearl focus-visible:text-pearl"
+                className="group relative inline-flex min-h-11 items-center rounded-sm px-3 text-sm text-text-secondary transition-colors hover:text-pearl focus-visible:text-pearl active:text-lilac"
               >
                 {l.label}
                 {/* Motif again: the underline sweeps in like a crest, not a bar. */}
-                <span className="pointer-events-none absolute inset-x-3 bottom-2 h-px origin-left scale-x-0 bg-linear-to-r from-turquoise to-cyan transition-transform duration-300 group-hover:scale-x-100" />
+                <span className="pointer-events-none absolute inset-x-3 bottom-2 h-px origin-left scale-x-0 bg-linear-to-r from-lilac to-mist transition-transform duration-300 group-hover:scale-x-100" />
               </a>
             </li>
           ))}
         </ul>
+
+        <MotionToggle />
 
         <button
           ref={toggleRef}
@@ -80,7 +87,7 @@ export default function Nav() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          className="flex h-11 w-11 items-center justify-center rounded-md border border-turquoise/25 text-pearl transition-colors hover:border-turquoise/60 md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-lilac/25 text-pearl transition-colors hover:border-lilac/60 active:bg-lilac/10 md:hidden"
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
           <span aria-hidden="true" className="relative block h-3.5 w-5">
@@ -103,11 +110,14 @@ export default function Nav() {
         </button>
       </nav>
 
+      {/*
+        No blur of its own: it sits inside the header, which already carries
+        the page's one glass surface (R-10).
+      */}
       <div
         id="mobile-nav"
-        ref={panelRef}
         hidden={!open}
-        className="border-t border-turquoise/12 bg-abyss/92 backdrop-blur-xl md:hidden"
+        className="border-t border-lilac/12 md:hidden"
       >
         <ul className="mx-auto max-w-6xl px-5 py-2 sm:px-8">
           {LINKS.map((l) => (
@@ -116,7 +126,7 @@ export default function Nav() {
                 href={l.href}
                 onClick={() => setOpen(false)}
                 /* 44px minimum tap target, R-03. */
-                className="block rounded-md px-2 py-3.5 text-base text-text-secondary transition-colors hover:text-pearl"
+                className="block rounded-md px-2 py-3.5 text-base text-text-secondary transition-colors hover:text-pearl active:text-lilac"
               >
                 {l.label}
               </a>
