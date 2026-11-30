@@ -31,7 +31,8 @@ The profile shows how many days until Lori's birthday, counted in the visitor's 
 
 ## Development notes
 
-- Ambient motion (bubbles, light, sound bars) and the section entrances can be paused from the header, and that choice is remembered. With the OS "reduce motion" setting on, motion is off and the pause button is hidden.
+- Ambient motion (bubbles, light, sound bars) always plays; there is no pause button. With the OS "reduce motion" setting on, all of it is off.
+- Opening screen: the home page greets first-time visitors at the sea's surface (logo on the waterline) with "Dive in with music" / "Dive in quietly" ([`app/components/OpeningGate.tsx`](app/components/OpeningGate.tsx)). It shows once per browser session and only on `/` without a `#section`. To see it again while testing, open a new tab or clear `lori-entered` from session storage.
 - Background music: [`public/bgm/`](public/bgm/), wired up in [`app/lib/music.ts`](app/lib/music.ts). It only plays after a visitor presses Music in the header. To swap the track, change `MUSIC.src` and `MUSIC.title` there.
 - Sections list: [`app/lib/sections.ts`](app/lib/sections.ts) feeds both the header links and the depth gauge on the right edge. Add a section there and give it a matching `id` on the page.
 

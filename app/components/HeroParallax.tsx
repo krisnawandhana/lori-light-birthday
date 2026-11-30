@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { isMotionPaused } from "../lib/motion";
 import { onScrollFrame } from "../lib/scroll";
 
 /*
@@ -19,7 +18,7 @@ import { onScrollFrame } from "../lib/scroll";
   there is nothing left to move.
 
   Like the water's parallax, it holds still under the OS reduced-motion
-  setting and while the visitor has paused motion (WCAG 2.3.3).
+  setting (WCAG 2.3.3).
 */
 export default function HeroParallax() {
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function HeroParallax() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     return onScrollFrame(() => {
-      if (reduce.matches || isMotionPaused()) return;
+      if (reduce.matches) return;
       const shift = Math.min(Math.max(window.scrollY, 0), hero.offsetHeight);
       hero.style.setProperty("--hero-shift", String(Math.round(shift)));
     });

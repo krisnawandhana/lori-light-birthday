@@ -5,6 +5,7 @@ import VideoFeed from "./components/VideoFeed";
 import DepthGauge from "./components/DepthGauge";
 import RevealObserver from "./components/RevealObserver";
 import HeroParallax from "./components/HeroParallax";
+import OpeningGate from "./components/OpeningGate";
 import Footer from "./components/Footer";
 import Schedule from "./components/Schedule";
 import NextUp from "./components/NextUp";
@@ -77,6 +78,7 @@ export default async function Home() {
       <DepthGauge />
       <RevealObserver />
       <HeroParallax />
+      <OpeningGate />
 
       <main id="main" className="relative z-10 flex-1">
         {/*

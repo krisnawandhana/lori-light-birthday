@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
-import { RESTORE_MOTION_SCRIPT } from "./lib/motion";
+import { GATE_SCRIPT } from "./lib/gate";
 import "./globals.css";
 
 /*
@@ -64,7 +64,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     /*
-      suppressHydrationWarning: the inline script below may set data-motion on
+      suppressHydrationWarning: the inline scripts below may set data-gate on
       <html> before React hydrates, which is intended.
     */
     <html
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${body.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: RESTORE_MOTION_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: GATE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <a

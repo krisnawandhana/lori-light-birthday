@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LoginForm } from "../_components/forms";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -15,6 +16,16 @@ export default function LoginPage() {
         <div className="mt-8">
           <LoginForm />
         </div>
+        {/* The header logo leads here, so a fan who expected the home page needs an obvious way back. */}
+        <p className="mt-8 text-center text-sm text-text-secondary">
+          Not on the team?{" "}
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center text-pearl underline decoration-lilac/50 underline-offset-4 hover:decoration-lilac"
+          >
+            Back to the site
+          </Link>
+        </p>
       </div>
     </main>
   );

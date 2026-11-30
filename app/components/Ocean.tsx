@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { isMotionPaused } from "../lib/motion";
 import { onScrollFrame, scrollProgress } from "../lib/scroll";
 
 /*
@@ -64,9 +63,9 @@ const CAUSTIC_FACTOR = 0.14;
 
   --progress (0 at the surface, 1 at the floor) drives the descent: the water
   darkens and the surface light thins out. It is a colour change tied to
-  position, not movement, so it runs even when motion is paused.
+  position, not movement, so it runs even under reduced motion.
   --depth drives parallax, which is movement, so it holds still under the OS
-  reduced-motion setting and the pause control.
+  reduced-motion setting.
 */
 function useScrollVars() {
   const ref = useRef<HTMLDivElement>(null);
@@ -78,7 +77,7 @@ function useScrollVars() {
 
     return onScrollFrame(() => {
       el.style.setProperty("--progress", scrollProgress().toFixed(4));
-      if (reduce.matches || isMotionPaused()) return;
+      if (reduce.matches) return;
       el.style.setProperty("--depth", String(window.scrollY));
     });
   }, []);

@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import logo from "@/public/logo/logo.png";
 import { usePathname } from "next/navigation";
-import MotionToggle from "./MotionToggle";
 import MusicToggle from "./MusicToggle";
 import { NAV_SECTIONS } from "../lib/sections";
 
@@ -75,13 +76,32 @@ export default function Nav({ merch = false }: { merch?: boolean }) {
         aria-label="Primary"
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8"
       >
-        <NavLink
-          href={home ? "#top" : "/"}
-          className="group mr-auto flex min-h-11 items-center gap-2 rounded-sm font-display text-xl tracking-wide text-pearl sm:text-2xl"
+        {/*
+          The logo is the team's way into the admin panel, as the owner asked.
+          Its accessible name says so ("Lori Light, team login") so nobody is
+          surprised by where it goes, and the login page links back to the
+          site for fans who expected the home page. No prefetch: fans should
+          not be fetching the admin route in the background.
+        */}
+        <Link
+          href="/admin"
+          prefetch={false}
+          aria-label="Lori Light, team login"
+          title="Team login"
+          className="mr-auto flex min-h-11 items-center rounded-sm transition-opacity hover:opacity-90 active:opacity-75"
         >
-          <span className="font-light italic">Lori</span>
-          <span className="font-semibold text-lilac">Light</span>
-        </NavLink>
+          {/* The PNG has about 7% transparent margin on every side; the scale trims it so the wordmark fills the height. */}
+          <span className="relative block aspect-[663/376] h-11 overflow-hidden sm:h-12 lg:h-14">
+            <Image
+              src={logo}
+              alt=""
+              fill
+              loading="eager"
+              sizes="112px"
+              className="scale-[1.16] object-contain"
+            />
+          </span>
+        </Link>
 
         <ul className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
@@ -100,7 +120,6 @@ export default function Nav({ merch = false }: { merch?: boolean }) {
         </ul>
 
         <MusicToggle />
-        <MotionToggle />
 
         <button
           ref={toggleRef}
