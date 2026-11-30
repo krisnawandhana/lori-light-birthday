@@ -1,16 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import MotionToggle from "./MotionToggle";
 import { NAV_SECTIONS } from "../lib/sections";
 
 /*
-  R-24: every item here resolves to a section that exists on this page. Lore and
-  the social pages are not built yet, so they are absent rather than dead links.
+  R-24: every item resolves to something that exists. Section links are plain
+  hashes on the home page and point back to it ("/#about") from anywhere
+  else, so they never land on a missing anchor. Merch is its own page and is
+  only offered while something is published.
 */
-const LINKS = NAV_SECTIONS.map((s) => ({ href: `#${s.id}`, label: s.label }));
+export default function Nav({ merch = false }: { merch?: boolean }) {
+  const path = usePathname();
+  const home = path === "/";
+  const LINKS: { href: string; label: string; current?: boolean }[] = NAV_SECTIONS.map((s) => ({
+    href: home ? `#${s.id}` : `/#${s.id}`,
+    label: s.label,
+  }));
+  if (merch) LINKS.splice(LINKS.length - 1, 0, { href: "/merch", label: "Merch", current: path === "/merch" });
 
-export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +66,7 @@ export default function Nav() {
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8"
       >
         <a
-          href="#top"
+          href={home ? "#top" : "/"}
           className="group mr-auto flex min-h-11 items-center gap-2 rounded-sm font-display text-xl tracking-wide text-pearl sm:text-2xl"
         >
           <span className="font-light italic">Lori</span>
@@ -69,7 +78,8 @@ export default function Nav() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="group relative inline-flex min-h-11 items-center rounded-sm px-3 text-sm text-text-secondary transition-colors hover:text-pearl focus-visible:text-pearl active:text-lilac"
+                aria-current={l.current ? "page" : undefined}
+                className="group relative inline-flex min-h-11 items-center rounded-sm px-3 text-sm text-text-secondary transition-colors hover:text-pearl focus-visible:text-pearl active:text-lilac aria-[current=page]:text-pearl"
               >
                 {l.label}
                 {/* Motif again: the underline sweeps in like a crest, not a bar. */}
@@ -124,6 +134,7 @@ export default function Nav() {
             <li key={l.href}>
               <a
                 href={l.href}
+                aria-current={l.current ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 /* 44px minimum tap target, R-03. */
                 className="block rounded-md px-2 py-3.5 text-base text-text-secondary transition-colors hover:text-pearl active:text-lilac"

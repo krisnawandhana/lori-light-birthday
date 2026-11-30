@@ -88,6 +88,15 @@ export const LORE = {
   ],
 } as const;
 
+/*
+  Merch is pre-order only, and every order goes through one Google Form, so
+  the link lives here once instead of on each item. This is the form's public
+  address: the /forms/d/<id> link that was shared opens the editor first and
+  only then redirects respondents here.
+*/
+export const MERCH_ORDER_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSf0QXKelCuBoaEA73PCd61DWpryPXfhseNivlfyAnJCW74xhg/viewform";
+
 export type Social = {
   key: string;
   label: string;

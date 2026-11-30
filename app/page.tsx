@@ -4,6 +4,7 @@ import CharacterArt from "./components/CharacterArt";
 import VideoFeed from "./components/VideoFeed";
 import DepthGauge from "./components/DepthGauge";
 import RevealObserver from "./components/RevealObserver";
+import Footer from "./components/Footer";
 import Schedule from "./components/Schedule";
 import NextUp from "./components/NextUp";
 import { BirthdayCountdown, BirthdayNote } from "./components/Birthday";
@@ -11,6 +12,7 @@ import { WaveDivider, SoundBars } from "./components/Waveform";
 import { LORE, PROFILE, SOCIALS } from "./lib/profile";
 import { formatMonthDay } from "./lib/birthday";
 import { loadEvents, loadFeatured } from "./lib/youtube";
+import { hasPublishedMerch } from "./lib/merch";
 
 /*
   A value that has not been supplied yet, shown as such (R-38). Marked by
@@ -61,23 +63,16 @@ const PEARL: React.CSSProperties = {
 
 const EXTERNAL_HINT = <span className="sr-only"> (opens in a new tab)</span>;
 
-const CONFIRMED_SOCIALS = SOCIALS.filter((s) => s.url !== null);
 
 export default async function Home() {
   /* Titles and thumbnails from YouTube, fetched on the server and refreshed hourly (lib/youtube.ts). */
-  const [events, featured] = await Promise.all([loadEvents(), loadFeatured()]);
+  const [events, featured, merch] = await Promise.all([loadEvents(), loadFeatured(), hasPublishedMerch()]);
 
-  /*
-    The page is statically rendered, so this is the build year. A rebuild after
-    New Year updates it; reading the clock on the client instead would risk a
-    hydration mismatch for visitors in a timezone that has already rolled over.
-  */
-  const year = new Date().getFullYear();
 
   return (
     <>
       <Ocean />
-      <Nav />
+      <Nav merch={merch} />
       <DepthGauge />
       <RevealObserver />
 
@@ -451,39 +446,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-lilac/10 px-5 py-14 text-center sm:px-8">
-        <p data-reveal="focus" className="font-display text-3xl font-light italic text-pearl">
-          Thank you for swimming by
-        </p>
-        <SoundBars className="mx-auto mt-5 h-4 w-28" />
-        {/*
-          Design.md 13 puts the platforms in the footer. Only confirmed accounts
-          appear; while none are, the row is absent rather than full of
-          placeholders already shown in "Find me" (R-24).
-        */}
-        {CONFIRMED_SOCIALS.length > 0 && (
-          <nav aria-label="Lori elsewhere" className="mt-6">
-            <ul className="flex flex-wrap justify-center gap-x-2 gap-y-1">
-              {CONFIRMED_SOCIALS.map((s) => (
-                <li key={s.key}>
-                  <a
-                    href={s.url ?? undefined}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-sm px-2 text-sm text-text-secondary transition-colors hover:text-pearl active:text-lilac"
-                  >
-                    {s.label}
-                    {EXTERNAL_HINT}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        <p className="mt-6 text-sm text-text-secondary">
-          © {year} {PROFILE.name}
-        </p>
-      </footer>
+      <Footer />
     </>
   );
 }

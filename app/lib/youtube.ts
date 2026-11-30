@@ -1,6 +1,12 @@
 import { EVENTS, FEATURED, type Video } from "./profile";
+import { publicClient } from "./supabase/public";
 
 /*
+  Where the schedule and featured videos come from: the Supabase tables the
+  admin panel edits (supabase/migrations). If the database cannot be reached,
+  or the migration has not been run, the page falls back to the lists in
+  profile.ts so it never renders empty because of an outage.
+
   Everything the page can learn about a video from its link alone, without an
   API key. Runs on the server only: at build time, then again at most once an
   hour (ISR), so visitors never wait on YouTube and the titles stay current if
@@ -48,7 +54,7 @@ function requireId(link: string) {
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">" };
 const decode = (s: string) => s.replace(/&(?:amp|quot|#39|lt|gt);/g, (m) => ENTITIES[m]);
 
-async function fetchTitle(id: string): Promise<string | null> {
+export async function fetchTitle(id: string): Promise<string | null> {
   try {
     const res = await fetch(
       `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watchUrl(id))}`,
@@ -107,34 +113,69 @@ export type ScheduledEvent = {
   thumbnail: string;
 };
 
+type EventRow = { video_id: string; kind: "Live" | "Premiere"; starts_at: string };
+type FeaturedRow = { video_id: string; premieres_at: string | null };
+
+async function eventRows(): Promise<EventRow[]> {
+  const db = publicClient();
+  if (db) {
+    const { data, error } = await db.from("events").select("video_id, kind, starts_at").order("starts_at");
+    if (!error && data) return data as EventRow[];
+    console.warn(`[schedule] Supabase read failed, using profile.ts: ${error?.message}`);
+  }
+  return EVENTS.map((e) => ({ video_id: requireId(e.link), kind: e.kind, starts_at: e.startsAt }));
+}
+
+async function featuredRows(): Promise<FeaturedRow[]> {
+  const db = publicClient();
+  if (db) {
+    const { data, error } = await db.from("featured_videos").select("video_id, premieres_at").order("sort_order").order("created_at");
+    if (!error && data) return data as FeaturedRow[];
+    console.warn(`[featured] Supabase read failed, using profile.ts: ${error?.message}`);
+  }
+  return FEATURED.map((f) => ({ video_id: requireId(f.link), premieres_at: f.premieresAt ?? null }));
+}
+
+/* Title from YouTube, or a plain name if YouTube cannot be reached; the link still goes to the right video. */
+export async function describeVideo(id: string, fallback: string) {
+  const raw = await fetchTitle(id);
+  return raw ? splitTitle(raw) : { title: fallback, subtitle: null };
+}
+
 export async function loadEvents(): Promise<ScheduledEvent[]> {
+  const rows = await eventRows();
   const events = await Promise.all(
-    EVENTS.map(async (e) => {
-      const id = requireId(e.link);
-      const raw = await fetchTitle(id);
-      /* If YouTube cannot be reached, the row still links to the right video under a plain name. */
-      const { title, subtitle } = raw
-        ? splitTitle(raw)
-        : { title: e.kind === "Live" ? "Live stream" : "Premiere", subtitle: null };
-      return { id, url: watchUrl(id), kind: e.kind, title, subtitle, startsAt: e.startsAt, thumbnail: thumbnailUrl(id) };
+    rows.map(async (r) => {
+      const { title, subtitle } = await describeVideo(r.video_id, r.kind === "Live" ? "Live stream" : "Premiere");
+      return {
+        id: r.video_id,
+        url: watchUrl(r.video_id),
+        kind: r.kind,
+        title,
+        subtitle,
+        startsAt: new Date(r.starts_at).toISOString(),
+        thumbnail: thumbnailUrl(r.video_id),
+      };
     }),
   );
   return events.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
 export async function loadFeatured(): Promise<Video[]> {
+  const rows = await featuredRows();
   return Promise.all(
-    FEATURED.map(async (f) => {
-      const id = requireId(f.link);
-      const [raw, hd] = await Promise.all([fetchTitle(id), hasHdThumbnail(id)]);
-      const { title, subtitle } = raw ? splitTitle(raw) : { title: "Watch on YouTube", subtitle: null };
+    rows.map(async (r) => {
+      const [{ title, subtitle }, hd] = await Promise.all([
+        describeVideo(r.video_id, "Watch on YouTube"),
+        hasHdThumbnail(r.video_id),
+      ]);
       return {
-        id,
-        url: watchUrl(id),
+        id: r.video_id,
+        url: watchUrl(r.video_id),
         title,
         label: subtitle ?? undefined,
-        thumbnail: thumbnailUrl(id, hd ? "maxresdefault" : "hqdefault"),
-        premieresAt: f.premieresAt,
+        thumbnail: thumbnailUrl(r.video_id, hd ? "maxresdefault" : "hqdefault"),
+        premieresAt: r.premieres_at ? new Date(r.premieres_at).toISOString() : undefined,
       };
     }),
   );
