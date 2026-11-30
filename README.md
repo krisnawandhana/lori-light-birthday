@@ -32,6 +32,7 @@ The profile shows how many days until Lori's birthday, counted in the visitor's 
 ## Development notes
 
 - Ambient motion (bubbles, light, sound bars) and the section entrances can be paused from the header, and that choice is remembered. With the OS "reduce motion" setting on, motion is off and the pause button is hidden.
+- Background music: [`public/bgm/`](public/bgm/), wired up in [`app/lib/music.ts`](app/lib/music.ts). It only plays after a visitor presses Music in the header. To swap the track, change `MUSIC.src` and `MUSIC.title` there.
 - Sections list: [`app/lib/sections.ts`](app/lib/sections.ts) feeds both the header links and the depth gauge on the right edge. Add a section there and give it a matching `id` on the page.
 
 ## Admin panel
@@ -44,6 +45,7 @@ The profile shows how many days until Lori's birthday, counted in the visitor's 
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
    ```
    The secret key is not needed by the site. Never give it a `NEXT_PUBLIC_` name.
+   Not hosting on Vercel? Also set `NEXT_PUBLIC_SITE_URL=https://your-domain` so share cards point at your domain. On Vercel, Next finds the production domain on its own.
 2. **Database.** Run [`supabase/migrations/20261130000000_admin_cms.sql`](supabase/migrations/20261130000000_admin_cms.sql) once in Supabase > SQL Editor. It creates the tables, the `merch` image bucket, the access rules, and copies in the current schedule.
 3. **First admin.** Supabase > Authentication > Users > Add user (tick "Auto Confirm User"), then run the `insert into public.admins ...` line at the bottom of the migration with that email.
 4. **Close sign-up.** Supabase > Authentication > Sign In / Providers: turn off "Allow new users to sign up". Admins are added by hand, and nobody else needs an account.

@@ -15,7 +15,12 @@ export default function MotionToggle() {
     <button
       type="button"
       onClick={() => setMotionPaused(!paused)}
-      aria-pressed={paused}
+      /*
+        The name says what pressing it does, and the visible word sits inside
+        it (WCAG 2.5.3). No aria-pressed on top: a changing label plus a
+        pressed state announced "Play motion, pressed", which says the same
+        thing twice in two contradicting ways.
+      */
       aria-label={label}
       className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-lilac/25 px-3 text-sm text-text-secondary transition-colors hover:border-lilac/60 hover:text-pearl active:bg-lilac/10 motion-reduce:hidden"
     >

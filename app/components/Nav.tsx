@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import MotionToggle from "./MotionToggle";
+import MusicToggle from "./MusicToggle";
 import { NAV_SECTIONS } from "../lib/sections";
 
 /*
@@ -11,6 +13,14 @@ import { NAV_SECTIONS } from "../lib/sections";
   else, so they never land on a missing anchor. Merch is its own page and is
   only offered while something is published.
 */
+/*
+  Links that change page go through next/link, so the move is client-side and
+  the background music keeps playing; same-page hashes stay plain anchors.
+*/
+function NavLink(props: React.ComponentProps<"a"> & { href: string }) {
+  return props.href.startsWith("/") ? <Link {...props} /> : <a {...props} />;
+}
+
 export default function Nav({ merch = false }: { merch?: boolean }) {
   const path = usePathname();
   const home = path === "/";
@@ -65,18 +75,18 @@ export default function Nav({ merch = false }: { merch?: boolean }) {
         aria-label="Primary"
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8"
       >
-        <a
+        <NavLink
           href={home ? "#top" : "/"}
           className="group mr-auto flex min-h-11 items-center gap-2 rounded-sm font-display text-xl tracking-wide text-pearl sm:text-2xl"
         >
           <span className="font-light italic">Lori</span>
           <span className="font-semibold text-lilac">Light</span>
-        </a>
+        </NavLink>
 
         <ul className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a
+              <NavLink
                 href={l.href}
                 aria-current={l.current ? "page" : undefined}
                 className="group relative inline-flex min-h-11 items-center rounded-sm px-3 text-sm text-text-secondary transition-colors hover:text-pearl focus-visible:text-pearl active:text-lilac aria-[current=page]:text-pearl"
@@ -84,11 +94,12 @@ export default function Nav({ merch = false }: { merch?: boolean }) {
                 {l.label}
                 {/* Motif again: the underline sweeps in like a crest, not a bar. */}
                 <span className="pointer-events-none absolute inset-x-3 bottom-2 h-px origin-left scale-x-0 bg-linear-to-r from-lilac to-mist transition-transform duration-300 group-hover:scale-x-100" />
-              </a>
+              </NavLink>
             </li>
           ))}
         </ul>
 
+        <MusicToggle />
         <MotionToggle />
 
         <button
@@ -132,7 +143,7 @@ export default function Nav({ merch = false }: { merch?: boolean }) {
         <ul className="mx-auto max-w-6xl px-5 py-2 sm:px-8">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a
+              <NavLink
                 href={l.href}
                 aria-current={l.current ? "page" : undefined}
                 onClick={() => setOpen(false)}
@@ -140,7 +151,7 @@ export default function Nav({ merch = false }: { merch?: boolean }) {
                 className="block rounded-md px-2 py-3.5 text-base text-text-secondary transition-colors hover:text-pearl active:text-lilac"
               >
                 {l.label}
-              </a>
+              </NavLink>
             </li>
           ))}
         </ul>

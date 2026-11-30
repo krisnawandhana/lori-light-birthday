@@ -4,6 +4,7 @@ import CharacterArt from "./components/CharacterArt";
 import VideoFeed from "./components/VideoFeed";
 import DepthGauge from "./components/DepthGauge";
 import RevealObserver from "./components/RevealObserver";
+import HeroParallax from "./components/HeroParallax";
 import Footer from "./components/Footer";
 import Schedule from "./components/Schedule";
 import NextUp from "./components/NextUp";
@@ -75,6 +76,7 @@ export default async function Home() {
       <Nav merch={merch} />
       <DepthGauge />
       <RevealObserver />
+      <HeroParallax />
 
       <main id="main" className="relative z-10 flex-1">
         {/*
@@ -101,7 +103,9 @@ export default async function Home() {
           */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-28 -z-10 select-none lg:top-1/2 lg:-translate-y-1/2 text-center font-display text-[29vw] font-semibold uppercase leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(201,174,240,0.2)]"
+            className="pointer-events-none absolute inset-x-0 top-28 -z-10 select-none lg:top-1/2 lg:-translate-y-1/2 text-center font-display text-[29vw] font-semibold uppercase leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(201,174,240,0.2)] will-change-transform"
+            /* Parallax: the farthest layer, so it lags most (HeroParallax). */
+            style={{ transform: "translate3d(0, calc(var(--hero-shift, 0) * 0.4px), 0)" }}
           >
             <span className="block">Lori</span>
             <span className="block">Light</span>

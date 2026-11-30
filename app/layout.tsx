@@ -28,10 +28,32 @@ const body = Outfit({
   weight: ["300", "400", "500"],
 });
 
+const DESCRIPTION =
+  "Lori Light, a mermaid VTuber who sings. Stream schedule, covers, lore, and merch pre-orders.";
+
+/*
+  Share cards. The image itself is app/opengraph-image.jpg (and the same file
+  as twitter-image.jpg); Next adds the tags. Social sites need it at an
+  absolute URL: on Vercel, Next works that out from the production domain on
+  its own; anywhere else, set NEXT_PUBLIC_SITE_URL to the site's address, or
+  the cards point at localhost and show no image.
+*/
 export const metadata: Metadata = {
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   title: "Lori Light",
-  description:
-    "Lori Light, a mermaid VTuber who sings. Karaoke streams, covers, and the occasional deep-sea ramble.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Lori Light",
+    title: "Lori Light",
+    description: DESCRIPTION,
+  },
+  /* The large card on X, so the art shows at full width instead of as a thumbnail. */
+  twitter: {
+    card: "summary_large_image",
+    title: "Lori Light",
+    description: DESCRIPTION,
+  },
 };
 
 /* The top of the water gradient, so the mobile browser chrome continues the surface. */

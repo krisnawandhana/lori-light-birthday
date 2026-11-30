@@ -66,9 +66,12 @@ const BARS = [
 
 export function SoundBars({
   animated = false,
+  bars = BARS.length,
   className = "",
 }: {
   animated?: boolean;
+  /* Fewer bars for small places, like the music button; always the same opening heights. */
+  bars?: number;
   className?: string;
 }) {
   return (
@@ -76,7 +79,7 @@ export function SoundBars({
       aria-hidden="true"
       className={`inline-flex items-end gap-[3px] ${className}`}
     >
-      {BARS.map((h, i) => (
+      {BARS.slice(0, bars).map((h, i) => (
         <span
           key={i}
           className="w-[3px] origin-bottom rounded-full bg-lilac/70"

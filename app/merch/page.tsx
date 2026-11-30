@@ -6,9 +6,26 @@ import MerchCatalog from "../components/MerchCatalog";
 import { loadPublishedMerch } from "../lib/merch";
 import { MERCH_ORDER_URL, PROFILE } from "../lib/profile";
 
+const TITLE = `Merch · ${PROFILE.name}`;
+const DESCRIPTION = "Pre-order Lori Light merch. Browse the items, then order through the pre-order form.";
+
+/*
+  Shared links to /merch say what they are. Setting openGraph here replaces
+  the layout's whole object, image included, so the site's card image
+  (app/opengraph-image.jpg) is named again explicitly.
+*/
+const CARD = {
+  url: "/opengraph-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Lori Light's logo beside her character art, a mermaid floating in front of a disc of light under the water.",
+};
+
 export const metadata: Metadata = {
-  title: `Merch · ${PROFILE.name}`,
-  description: "Pre-order Lori Light merch. Browse the items, then order through the pre-order form.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: PROFILE.name, title: TITLE, description: DESCRIPTION, images: [CARD] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [CARD] },
 };
 
 /*
